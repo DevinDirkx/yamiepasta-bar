@@ -1,58 +1,48 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Yamie Pasta Bar - stap 1
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Dit is stap 1 van de website voor Yamie Pasta Bar. De website heeft nu een publiek menu, accounts en vier verschillende rollen.
 
-## About Laravel
+## Wat kan de klant?
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Een bezoeker ziet het menu zonder in te loggen. In de groepen Pasta en Drinken staan gerechten met een naam, prijs en omschrijving. Een gerecht dat niet beschikbaar is, wordt niet getoond.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Een klant kan een eigen account maken. Na het inloggen ziet de klant een persoonlijke begroeting en het menu. De klant kan uitloggen. Het menu verandert direct wanneer de eigenaar een prijs aanpast.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Wat kan de eigenaar?
 
-## Learning Laravel
+De eigenaar kan inloggen op het eigenaarscherm. Op dit scherm kan de eigenaar gerechten toevoegen, namen en beschrijvingen aanpassen, prijzen wijzigen en gerechten uitzetten. Uitgezette gerechten blijven zichtbaar in het eigenaarscherm, maar verdwijnen uit het publieke menu.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+De eigenaar kan ook accounts maken voor medewerkers van de keuken en voor bezorgers. Een klant kan het eigenaarscherm niet openen, ook niet door het adres in de adresbalk te typen. De pagina laat dan zien: "Hier mag je niet komen."
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Wat zien de medewerkers?
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Medewerkers van de keuken en bezorgers kunnen inloggen. In stap 1 hebben zij een eenvoudig scherm met hun naam en rol. De echte keuken- en bezorgertaken worden in stap 2 toegevoegd.
 
-## Agentic Development
+## Inloggen en wachtwoorden
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+De gebruiker blijft ingelogd tijdens de sessie en weet de website nog wie ingelogd is na het verversen van de pagina. Bij een verkeerd e-mailadres of wachtwoord krijgt de gebruiker een duidelijke foutmelding.
 
-```bash
-composer require laravel/boost --dev
+Wachtwoorden worden niet als gewone tekst opgeslagen. Laravel maakt er een beveiligde hash van.
 
-php artisan boost:install
-```
+## Datamodel
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Gebruiker: een gebruiker heeft een naam, uniek e-mailadres, wachtwoord en rol. De rol is klant, eigenaar, keuken of bezorger.
 
-## Contributing
+Menu-groep: een groep heeft een naam, bijvoorbeeld Pasta of Drinken. Een menu-groep heeft meerdere gerechten.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Gerecht: een gerecht hoort bij één menu-groep en heeft een naam, omschrijving, prijs, optionele afbeeldingslink en beschikbaarheidsstatus. Als de beschikbaarheidsstatus uit staat, ziet de klant het gerecht niet.
 
-## Code of Conduct
+## Voorbeeldaccounts
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Na het vullen van de database zijn deze accounts beschikbaar:
 
-## Security Vulnerabilities
+- Eigenaar: owner@yamiesta.nl
+- Keuken: keuken@yamiesta.nl
+- Bezorger: bezorger@yamiesta.nl
+- Klant: sara@example.com
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Het wachtwoord van alle voorbeeldaccounts is password. Verander dit in een echte omgeving.
 
-## License
+## Starten
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Open de projectmap in de terminal en start Laravel samen met Vite. De website verschijnt daarna op de lokale webserver. Bij een nieuwe installatie worden de database en voorbeeldgegevens automatisch voorbereid.
