@@ -18,15 +18,37 @@ class CartController extends Controller
 
     public function add(Request $request, MenuItem $menuItem)
     {
+        $menuItem->load('ingredients');
+
         if (! $menuItem->is_available) {
             return redirect()->route('menu')->withErrors(['cart' => 'Dit gerecht is niet meer beschikbaar.']);
         }
 
+        $stockStatus = $menuItem->stockStatus();
+
+        if (! $stockStatus['available']) {
+            return redirect()->route('menu')->withErrors(['cart' => 'Dit gerecht is uitverkocht.']);
+        }
+
+        if ($stockStatus['missing_ingredients'] !== []) {
+            return redirect()->route('menu')->withErrors(['cart' => implode(', ', $stockStatus['missing_ingredients']).' uitverkocht.']);
+        }
+
         $cart = $this->cart($request);
         $key = (string) $menuItem->id;
+        $desiredQuantity = isset($cart[$key]) ? min(10, $cart[$key]['quantity'] + 1) : 1;
+        $stockStatus = $menuItem->stockStatus($desiredQuantity);
+
+        if (! $stockStatus['available']) {
+            return redirect()->route('cart.index')->withErrors(['cart' => 'Dit gerecht is uitverkocht.']);
+        }
+
+        if ($stockStatus['missing_ingredients'] !== []) {
+            return redirect()->route('cart.index')->withErrors(['cart' => implode(', ', $stockStatus['missing_ingredients']).' uitverkocht.']);
+        }
 
         if (isset($cart[$key])) {
-            $cart[$key]['quantity'] = min(10, $cart[$key]['quantity'] + 1);
+            $cart[$key]['quantity'] = $desiredQuantity;
         } else {
             $cart[$key] = [
                 'menu_item_id' => $menuItem->id,
@@ -46,6 +68,17 @@ class CartController extends Controller
         $data = $request->validate([
             'quantity' => ['required', 'integer', 'between:1,10'],
         ]);
+
+        $menuItem->load('ingredients');
+        $stockStatus = $menuItem->stockStatus($data['quantity']);
+
+        if (! $stockStatus['available']) {
+            return redirect()->route('cart.index')->withErrors(['cart' => 'Dit gerecht is uitverkocht.']);
+        }
+
+        if ($stockStatus['missing_ingredients'] !== []) {
+            return redirect()->route('cart.index')->withErrors(['cart' => implode(', ', $stockStatus['missing_ingredients']).' uitverkocht.']);
+        }
 
         $cart = $this->cart($request);
         $key = (string) $menuItem->id;

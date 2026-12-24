@@ -17,6 +17,12 @@
                         <a href="{{ route('cart.index') }}" class="hover:underline">Mandje</a>
                         <a href="{{ route('orders.index') }}" class="hover:underline">Mijn bestellingen</a>
                     @endif
+                    @if(auth()->user()->role === 'owner')
+                        <a href="{{ route('owner.menu') }}" class="hover:underline">Menu beheren</a>
+                        <a href="{{ route('owner.inventory-menu') }}" class="hover:underline">Menubeheer</a>
+                        <a href="{{ route('owner.inventory') }}" class="hover:underline">Voorraad</a>
+                        <a href="{{ route('owner.opening-hours') }}" class="hover:underline">Openingstijden</a>
+                    @endif
                     @if(auth()->user()->role === 'kitchen')
                         <a href="{{ route('kitchen.orders') }}" class="hover:underline">Keuken</a>
                     @endif

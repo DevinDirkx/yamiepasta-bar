@@ -1,6 +1,6 @@
-# Yamie Pasta Bar - stap 1 en stap 2
+# Yamie Pasta Bar - stap 1, 2, 3 en 4
 
-Dit is stap 1 en stap 2 van de website voor Yamie Pasta Bar. De website heeft nu een publiek menu, accounts en vier verschillende rollen.
+Dit is stap 1, 2, 3 en 4 van de website voor Yamie Pasta Bar. De website heeft nu een publiek menu, accounts en vier verschillende rollen.
 
 ## Wat kan de klant?
 
@@ -45,6 +45,36 @@ De fietsafstand wordt berekend vanaf het restaurant op de Dam. Tot en met 3 kilo
 Na het plaatsen krijgt de bestelling de status Ontvangen. De keuken kan de bestelling zetten op In de keuken en daarna op Klaar. De bezorger ziet alleen klaarstaande bezorgingen, zet ze op Onderweg en daarna op Bezorgd. De klant ziet de status en de oude bestellingen op Mijn bestellingen.
 
 Als een externe adres- of routekoppeling niet reageert, krijgt de klant een duidelijke melding. Als een gerecht uitgeschakeld wordt terwijl het nog in het mandje staat, wordt de bestelling niet geplaatst en ziet de klant dat het gerecht niet meer beschikbaar is.
+
+## Wat is nieuw in stap 3?
+
+De eigenaar kan per weekdag instellen wanneer het restaurant open is. De standaardtijden zijn op alle dagen van 16:00 tot 22:00.
+
+Voor één specifieke datum kan de eigenaar een afwijkende tijd of een gesloten dag instellen, samen met een reden. Een uitzondering geldt alleen op die datum. Daarna worden automatisch weer de normale weekdagtijden gebruikt.
+
+De eigenaar kan Nederlandse feestdagen ophalen via de openbare Nager.Holidays-koppeling. Per feestdag kiest de eigenaar of het restaurant open of dicht is. Als de eigenaar niets kiest, blijven de normale openingstijden gelden.
+
+De klant ziet bovenaan het menu een duidelijke melding, bijvoorbeeld "Nu open tot 22:00" of "Gesloten, morgen open om 16:00". Na sluitingstijd kan de klant geen bestelling plaatsen. Ook een oude of rechtstreeks geopende checkoutpagina wordt geblokkeerd.
+
+Openingstijden die na middernacht doorgaan worden meegenomen. Een opening om 16:00 en sluiting om 02:00 betekent bijvoorbeeld dat de zaak ook om 01:30 open is.
+
+Als de feestdagenkoppeling tijdelijk niet werkt, krijgt de eigenaar een nette melding en blijft de bestaande voorraad van feestdagen beschikbaar.
+
+## Wat is nieuw in stap 4?
+
+De eigenaar heeft in het dashboard nu twee nieuwe pagina's: Menubeheer en Voorraad. In Menubeheer koppelt de eigenaar elk gerecht aan de benodigde ingrediënten en het aantal per gerecht. Per ingrediënt kiest de eigenaar of het lege ingrediënt het hele gerecht uitverkocht maakt of alleen dat ingrediënt wegneemt.
+
+De Voorraad-pagina toont elke ingrediëntnaam, huidige voorraad en bijna-op-drempel. De eigenaar kan een levering toevoegen, waardoor het aantal automatisch omhoog gaat.
+
+Een nieuw ingrediënt kan worden aangemaakt met een streepjescode. De website zoekt de naam bij Open Food Facts. Als het nummer niet bekend is of de koppeling niet werkt, kan de eigenaar de naam zelf invullen.
+
+Wanneer een bezorger een bestelling op Bezorgd zet, worden alle ingrediënten voor de gerechten automatisch van de voorraad afgehaald. De afhandeling gebeurt één keer. Als dezelfde bestelling opnieuw op Bezorgd wordt gezet, gaat er geen tweede keer voorraad af.
+
+De klant ziet bij een voldoende voorraad het normale menu. Als een heel-gerecht-ingrediënt op is, ziet de klant Uitverkocht. Bij een keuze voor alleen het ingrediënt ziet de klant bijvoorbeeld "Tomaat uitverkocht". Een bestelling van het hele gerecht kan bij alleen een ingrediënt-uitverkochtstatus nog worden geplaatst.
+
+Een bestelling die nog niet bezorgd is, heeft nog geen voorraadafname. Daardoor wordt de voorraad niet lager als een bestelling wordt geannuleerd voordat bezorging plaatsvindt.
+
+Voorbeelddata bevat broodjes, burgers, kaas en tomaat, plus een Cheeseburger met een aantal en uitverkochtgedrag per ingrediënt.
 
 ## Voorbeeldaccounts
 

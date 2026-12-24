@@ -2,11 +2,27 @@
 
 use App\Models\MenuCategory;
 use App\Models\MenuItem;
+use App\Models\OpeningHour;
+use App\Models\Order;
 use App\Models\User;
+use App\Services\OpeningStatusService;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 
 uses(RefreshDatabase::class);
+
+function seedStepTwoOpeningHours(): void
+{
+    foreach (range(0, 6) as $dayOfWeek) {
+        OpeningHour::create([
+            'day_of_week' => $dayOfWeek,
+            'is_open' => true,
+            'opens_at' => '16:00',
+            'closes_at' => '22:00',
+        ]);
+    }
+}
 
 it('adds and updates items in the cart', function () {
     $customer = User::factory()->create(['role' => 'customer']);
@@ -30,6 +46,11 @@ it('adds and updates items in the cart', function () {
 });
 
 it('looks up a postcode and calculates a 4.2 kilometer delivery', function () {
+    $this->travelTo(Carbon::create(2026, 12, 24, 18, 0, 0));
+    seedStepTwoOpeningHours();
+
+    expect(app(OpeningStatusService::class)->statusAt()['is_open'])->toBeTrue();
+
     $customer = User::factory()->create(['role' => 'customer']);
 
     Http::fake([
@@ -65,6 +86,9 @@ it('looks up a postcode and calculates a 4.2 kilometer delivery', function () {
 });
 
 it('places an order with the current total', function () {
+    $this->travelTo(Carbon::create(2026, 12, 24, 18, 0, 0));
+    seedStepTwoOpeningHours();
+
     Http::preventStrayRequests();
 
     $customer = User::factory()->create(['role' => 'customer']);
@@ -131,6 +155,9 @@ it('places an order with the current total', function () {
 });
 
 it('rejects an unavailable item while placing an order', function () {
+    $this->travelTo(Carbon::create(2026, 12, 24, 18, 0, 0));
+    seedStepTwoOpeningHours();
+
     Http::fake([
         'https://router.project-osrm.org/route/v1/bike/*' => Http::response([
             'routes' => [['distance' => 2000]],
@@ -180,7 +207,7 @@ it('moves an order through kitchen and delivery statuses', function () {
     $kitchen = User::factory()->create(['role' => 'kitchen']);
     $delivery = User::factory()->create(['role' => 'delivery']);
 
-    $order = \App\Models\Order::create([
+    $order = Order::create([
         'user_id' => $customer->id,
         'postcode' => '1012JS',
         'house_number' => '1',

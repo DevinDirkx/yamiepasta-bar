@@ -97,47 +97,58 @@ class CheckoutController extends Controller
 
         try {
             $order = DB::transaction(function () use ($request, $cart, $address, $delivery) {
-            $subtotal = 0;
+                $subtotal = 0;
 
-            foreach ($cart as $item) {
-                $menuItem = MenuItem::find($item['menu_item_id']);
+                foreach ($cart as $item) {
+                    $menuItem = MenuItem::find($item['menu_item_id']);
 
-                if (! $menuItem || ! $menuItem->is_available) {
-                    throw new \RuntimeException('Een gerecht in je mandje is niet meer beschikbaar.');
+                    if (! $menuItem || ! $menuItem->is_available) {
+                        throw new \RuntimeException('Een gerecht in je mandje is niet meer beschikbaar.');
+                    }
+
+                    $menuItem->load('ingredients');
+                    $stockStatus = $menuItem->stockStatus((int) $item['quantity']);
+
+                    if (! $stockStatus['available']) {
+                        throw new \RuntimeException($menuItem->name.' is uitverkocht.');
+                    }
+
+                    if ($stockStatus['missing_ingredients'] !== []) {
+                        throw new \RuntimeException($menuItem->name.', '.implode(', ', $stockStatus['missing_ingredients']).' uitverkocht.');
+                    }
+
+                    $subtotal += (float) $menuItem->price * $item['quantity'];
                 }
 
-                $subtotal += (float) $menuItem->price * $item['quantity'];
-            }
-
-            $order = Order::create([
-                'user_id' => $request->user()->id,
-                'postcode' => $address['postcode'],
-                'house_number' => $address['house_number'],
-                'street' => $address['street'],
-                'city' => $address['city'],
-                'latitude' => $address['latitude'],
-                'longitude' => $address['longitude'],
-                'distance_km' => $delivery['distance_km'],
-                'delivery_fee' => $delivery['delivery_fee'],
-                'subtotal' => $subtotal,
-                'total' => $subtotal + $delivery['delivery_fee'],
-                'status' => 'received',
-            ]);
-
-            foreach ($cart as $item) {
-                $menuItem = MenuItem::findOrFail($item['menu_item_id']);
-                $price = (float) $menuItem->price;
-
-                $order->items()->create([
-                    'menu_item_id' => $menuItem->id,
-                    'name' => $menuItem->name,
-                    'price' => $price,
-                    'quantity' => $item['quantity'],
-                    'line_total' => $price * $item['quantity'],
+                $order = Order::create([
+                    'user_id' => $request->user()->id,
+                    'postcode' => $address['postcode'],
+                    'house_number' => $address['house_number'],
+                    'street' => $address['street'],
+                    'city' => $address['city'],
+                    'latitude' => $address['latitude'],
+                    'longitude' => $address['longitude'],
+                    'distance_km' => $delivery['distance_km'],
+                    'delivery_fee' => $delivery['delivery_fee'],
+                    'subtotal' => $subtotal,
+                    'total' => $subtotal + $delivery['delivery_fee'],
+                    'status' => 'received',
                 ]);
-            }
 
-            return $order;
+                foreach ($cart as $item) {
+                    $menuItem = MenuItem::findOrFail($item['menu_item_id']);
+                    $price = (float) $menuItem->price;
+
+                    $order->items()->create([
+                        'menu_item_id' => $menuItem->id,
+                        'name' => $menuItem->name,
+                        'price' => $price,
+                        'quantity' => $item['quantity'],
+                        'line_total' => $price * $item['quantity'],
+                    ]);
+                }
+
+                return $order;
             });
         } catch (\RuntimeException $exception) {
             return redirect()->route('cart.index')->withErrors(['cart' => $exception->getMessage()]);
