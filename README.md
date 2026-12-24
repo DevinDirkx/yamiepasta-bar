@@ -1,6 +1,6 @@
-# Yamie Pasta Bar - stap 1, 2, 3 en 4
+# Yamie Pasta Bar - stap 1 t/m 5
 
-Dit is stap 1, 2, 3 en 4 van de website voor Yamie Pasta Bar. De website heeft nu een publiek menu, accounts en vier verschillende rollen.
+Dit zijn stap 1 tot en met 5 van de website voor Yamie Pasta Bar. De website heeft nu een publiek menu, accounts en vier verschillende rollen.
 
 ## Wat kan de klant?
 
@@ -75,6 +75,18 @@ De klant ziet bij een voldoende voorraad het normale menu. Als een heel-gerecht-
 Een bestelling die nog niet bezorgd is, heeft nog geen voorraadafname. Daardoor wordt de voorraad niet lager als een bestelling wordt geannuleerd voordat bezorging plaatsvindt.
 
 Voorbeelddata bevat broodjes, burgers, kaas en tomaat, plus een Cheeseburger met een aantal en uitverkochtgedrag per ingrediënt.
+
+## Wat is nieuw in stap 5?
+
+Keukenmedewerkers en koeriers kunnen op de pagina Beschikbaarheid voor elke dag van volgende week hun werktijden doorgeven. Ze kunnen ook vaste weekdagen opgeven waarop ze nooit kunnen werken, met een reden. Een vaste verhindering haalt een eventueel ingevuld beschikbaarheidsblok voor die dag weg.
+
+De eigenaar ziet per dag de beschikbaarheid apart voor de keuken en de koeriers. Met Rooster maken maakt de website voor volgende week een voorstel. De eigenaar kan een ingeplande medewerker of de werktijden aanpassen. Een medewerker kan alleen worden ingepland op een dag en binnen de tijden die die medewerker heeft doorgegeven.
+
+De personeelsregel kijkt voor elke dag naar het aantal bestellingen op dezelfde weekdag in de afgelopen vier weken. Het gemiddelde wordt gedeeld door tien en naar boven afgerond. Dat aantal geldt zowel voor de keuken als voor de koeriers. Bij gemiddeld 30 bestellingen zijn er dus 3 mensen per rol nodig. Bij geen eerdere bestellingen is de berekende vraag nul; de eigenaar ziet alsnog de opgegeven beschikbaarheid en kan een voorstel met de gegevens opnieuw maken zodra er bestelgegevens zijn.
+
+Bij de koeriers wordt de gemiddelde tijd tussen Onderweg en Bezorgd gebruikt. In de keuken wordt de gemiddelde tijd tussen In de keuken en Klaar gebruikt. De snelste medewerker krijgt een hogere rang, maar voor elke al ingeplande dienst telt 8 minuten bij de rangschikkingsscore op. Zo blijft het voorstel niet steeds dezelfde medewerker kiezen. Een medewerker zonder meetgegevens krijgt de gemiddelde score van de medewerkers met gegevens, of een neutrale 45 minuten als er nog geen meetgegevens zijn. De eigenaar beslist uiteindelijk en kan het voorstel aanpassen.
+
+De ruilfunctie is niet gebouwd in deze stap. Een mogelijke volgende uitbreiding is een ruilverzoek met een medewerker die de dienst overneemt, waarna de eigenaar de ruil goedkeurt.
 
 ## Voorbeeldaccounts
 

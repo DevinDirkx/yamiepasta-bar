@@ -26,6 +26,17 @@ class DeliveryController extends Controller
             'status' => ['required', 'in:on_way,delivered'],
         ]);
 
+        if ($data['status'] === 'on_way' && $order->status === 'ready') {
+            $order->update([
+                'status' => 'on_way',
+                'courier_user_id' => $request->user()->id,
+                'on_way_at' => now(),
+            ]);
+        } elseif ($data['status'] === 'delivered' && $order->status === 'on_way') {
+            $order->courier_user_id ??= $request->user()->id;
+            $order->on_way_at ??= now();
+        }
+
         DB::transaction(function () use ($order, $data) {
             if ($data['status'] === 'delivered' && $order->status !== 'delivered') {
                 $order->load('items');
@@ -55,7 +66,14 @@ class DeliveryController extends Controller
                 }
             }
 
-            $order->update(['status' => $data['status']]);
+            if ($data['status'] === 'delivered' && $order->status === 'on_way') {
+                $order->update([
+                    'status' => 'delivered',
+                    'courier_user_id' => $order->courier_user_id,
+                    'on_way_at' => $order->on_way_at,
+                    'delivered_at' => now(),
+                ]);
+            }
         });
 
         return redirect()->route('delivery.orders')->with('success', 'Bezorgstatus aangepast.');

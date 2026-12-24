@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OpeningHoursController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\OwnerMenuController;
+use App\Http\Controllers\OwnerRosterController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [MenuController::class, 'index'])->name('menu');
@@ -44,6 +46,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     });
 
+    Route::middleware('role:kitchen,delivery')->group(function () {
+        Route::get('/staff/availability', [AvailabilityController::class, 'index'])->name('staff.availability');
+        Route::post('/staff/availability', [AvailabilityController::class, 'store'])->name('staff.availability.store');
+        Route::post('/staff/availability/recurring', [AvailabilityController::class, 'storeRecurring'])->name('staff.availability.recurring');
+    });
+
     Route::middleware('role:kitchen')->group(function () {
         Route::get('/kitchen/orders', [KitchenController::class, 'index'])->name('kitchen.orders');
         Route::put('/kitchen/orders/{order}', [KitchenController::class, 'update'])->name('kitchen.orders.update');
@@ -55,6 +63,9 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('role:owner')->group(function () {
+        Route::get('/owner/roster', [OwnerRosterController::class, 'index'])->name('owner.roster');
+        Route::post('/owner/roster/generate', [OwnerRosterController::class, 'generate'])->name('owner.roster.generate');
+        Route::put('/owner/roster/{workShift}', [OwnerRosterController::class, 'updateShift'])->name('owner.roster.update');
         Route::get('/owner/menu', [OwnerMenuController::class, 'index'])->name('owner.menu');
         Route::post('/owner/menu', [OwnerMenuController::class, 'store'])->name('owner.menu.store');
         Route::put('/owner/menu/{menuItem}', [OwnerMenuController::class, 'update'])->name('owner.menu.update');

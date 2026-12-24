@@ -18,6 +18,7 @@
                         <a href="{{ route('orders.index') }}" class="hover:underline">Mijn bestellingen</a>
                     @endif
                     @if(auth()->user()->role === 'owner')
+                        <a href="{{ route('owner.roster') }}" class="hover:underline">Rooster</a>
                         <a href="{{ route('owner.menu') }}" class="hover:underline">Menu beheren</a>
                         <a href="{{ route('owner.inventory-menu') }}" class="hover:underline">Menubeheer</a>
                         <a href="{{ route('owner.inventory') }}" class="hover:underline">Voorraad</a>
@@ -25,9 +26,11 @@
                     @endif
                     @if(auth()->user()->role === 'kitchen')
                         <a href="{{ route('kitchen.orders') }}" class="hover:underline">Keuken</a>
+                        <a href="{{ route('staff.availability') }}" class="hover:underline">Beschikbaarheid</a>
                     @endif
                     @if(auth()->user()->role === 'delivery')
                         <a href="{{ route('delivery.orders') }}" class="hover:underline">Bezorgingen</a>
+                        <a href="{{ route('staff.availability') }}" class="hover:underline">Beschikbaarheid</a>
                     @endif
                     <span>Hoi {{ auth()->user()->name }}</span>
                     <form method="POST" action="{{ route('logout') }}">

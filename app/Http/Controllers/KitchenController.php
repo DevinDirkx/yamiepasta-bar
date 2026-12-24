@@ -23,7 +23,18 @@ class KitchenController extends Controller
             'status' => ['required', 'in:preparing,ready'],
         ]);
 
-        $order->update(['status' => $data['status']]);
+        if ($data['status'] === 'preparing' && $order->status === 'received') {
+            $order->update([
+                'status' => 'preparing',
+                'kitchen_user_id' => $request->user()->id,
+                'preparing_at' => now(),
+            ]);
+        } elseif ($data['status'] === 'ready' && $order->status === 'preparing') {
+            $order->update([
+                'status' => 'ready',
+                'ready_at' => now(),
+            ]);
+        }
 
         return redirect()->route('kitchen.orders')->with('success', 'Bestellingstatus aangepast.');
     }

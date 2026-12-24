@@ -11,7 +11,7 @@ class DashboardController extends Controller
         $user = $request->user();
 
         return match ($user->role) {
-            'owner' => redirect()->route('owner.menu'),
+            'owner' => redirect()->route('owner.roster'),
             'kitchen' => redirect()->route('kitchen.orders'),
             'delivery' => redirect()->route('delivery.orders'),
             default => redirect()->route('menu'),
