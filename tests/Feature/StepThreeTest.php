@@ -9,6 +9,10 @@ use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertDatabaseHas;
+use function Pest\Laravel\travelTo;
+
 uses(RefreshDatabase::class);
 
 function seedEveryDayHours(): void
@@ -89,12 +93,12 @@ it('uses a closed holiday instead of normal hours', function () {
 });
 
 it('blocks checkout outside opening hours', function () {
-    $this->travelTo(Carbon::create(2026, 12, 24, 23, 0, 0));
+    travelTo(Carbon::create(2026, 12, 24, 23, 0, 0));
     seedEveryDayHours();
 
     $customer = User::factory()->create(['role' => 'customer']);
 
-    $this->actingAs($customer)
+    actingAs($customer)
         ->withSession([
             'cart' => [
                 1 => [
@@ -118,11 +122,11 @@ it('lets the owner sync holidays from Nager', function () {
 
     $owner = User::factory()->create(['role' => 'owner']);
 
-    $this->actingAs($owner)
+    actingAs($owner)
         ->post('/owner/opening-hours/holidays/sync')
         ->assertRedirect('/owner/opening-hours');
 
-    $this->assertDatabaseHas('holidays', [
+    assertDatabaseHas('holidays', [
         'date' => '2026-12-25 00:00:00',
         'name' => 'Eerste Kerstdag',
     ]);

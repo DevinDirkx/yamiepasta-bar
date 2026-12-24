@@ -10,6 +10,12 @@ use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertDatabaseHas;
+use function Pest\Laravel\post;
+use function Pest\Laravel\put;
+use function Pest\Laravel\travelTo;
+
 uses(RefreshDatabase::class);
 
 function seedStepTwoOpeningHours(): void
@@ -34,11 +40,11 @@ it('adds and updates items in the cart', function () {
         'is_available' => true,
     ]);
 
-    $this->actingAs($customer)
+    actingAs($customer)
         ->post("/cart/add/{$item->id}")
         ->assertRedirect('/cart');
 
-    $this->put("/cart/{$item->id}", ['quantity' => 2])
+    put("/cart/{$item->id}", ['quantity' => 2])
         ->assertRedirect('/cart')
         ->assertSessionHas('cart');
 
@@ -46,7 +52,7 @@ it('adds and updates items in the cart', function () {
 });
 
 it('looks up a postcode and calculates a 4.2 kilometer delivery', function () {
-    $this->travelTo(Carbon::create(2026, 12, 24, 18, 0, 0));
+    travelTo(Carbon::create(2026, 12, 24, 18, 0, 0));
     seedStepTwoOpeningHours();
 
     expect(app(OpeningStatusService::class)->statusAt()['is_open'])->toBeTrue();
@@ -68,7 +74,7 @@ it('looks up a postcode and calculates a 4.2 kilometer delivery', function () {
         ]),
     ]);
 
-    $this->actingAs($customer)
+    actingAs($customer)
         ->post('/checkout/address', [
             'postcode' => '1012 JS',
             'house_number' => '1',
@@ -76,7 +82,7 @@ it('looks up a postcode and calculates a 4.2 kilometer delivery', function () {
         ->assertRedirect('/checkout')
         ->assertSessionHas('checkout_address');
 
-    $this->post('/checkout/delivery')
+    post('/checkout/delivery')
         ->assertRedirect('/checkout')
         ->assertSessionHas('checkout_delivery', function (array $delivery) {
             return $delivery['distance_km'] === 4.2
@@ -86,7 +92,7 @@ it('looks up a postcode and calculates a 4.2 kilometer delivery', function () {
 });
 
 it('places an order with the current total', function () {
-    $this->travelTo(Carbon::create(2026, 12, 24, 18, 0, 0));
+    travelTo(Carbon::create(2026, 12, 24, 18, 0, 0));
     seedStepTwoOpeningHours();
 
     Http::preventStrayRequests();
@@ -112,7 +118,7 @@ it('places an order with the current total', function () {
         ]),
     ]);
 
-    $this->actingAs($customer)
+    actingAs($customer)
         ->withSession([
             'cart' => [
                 (string) $carbonara->id => [
@@ -145,7 +151,7 @@ it('places an order with the current total', function () {
         ->post('/checkout')
         ->assertRedirect();
 
-    $this->assertDatabaseHas('orders', [
+    assertDatabaseHas('orders', [
         'user_id' => $customer->id,
         'subtotal' => 28.25,
         'delivery_fee' => 3.50,
@@ -155,7 +161,7 @@ it('places an order with the current total', function () {
 });
 
 it('rejects an unavailable item while placing an order', function () {
-    $this->travelTo(Carbon::create(2026, 12, 24, 18, 0, 0));
+    travelTo(Carbon::create(2026, 12, 24, 18, 0, 0));
     seedStepTwoOpeningHours();
 
     Http::fake([
@@ -173,7 +179,7 @@ it('rejects an unavailable item while placing an order', function () {
         'is_available' => false,
     ]);
 
-    $this->actingAs($customer)
+    actingAs($customer)
         ->withSession([
             'cart' => [
                 (string) $item->id => [
@@ -222,28 +228,28 @@ it('moves an order through kitchen and delivery statuses', function () {
         'status' => 'received',
     ]);
 
-    $this->actingAs($kitchen)
+    actingAs($kitchen)
         ->put("/kitchen/orders/{$order->id}", ['status' => 'preparing'])
         ->assertRedirect('/kitchen/orders');
 
-    $this->actingAs($kitchen)
+    actingAs($kitchen)
         ->put("/kitchen/orders/{$order->id}", ['status' => 'ready'])
         ->assertRedirect('/kitchen/orders');
 
-    $this->actingAs($delivery)
+    actingAs($delivery)
         ->put("/delivery/orders/{$order->id}", ['status' => 'on_way'])
         ->assertRedirect('/delivery/orders');
 
-    $this->actingAs($delivery)
+    actingAs($delivery)
         ->put("/delivery/orders/{$order->id}", ['status' => 'delivered'])
         ->assertRedirect('/delivery/orders');
 
-    $this->assertDatabaseHas('orders', [
+    assertDatabaseHas('orders', [
         'id' => $order->id,
         'status' => 'delivered',
     ]);
 
-    $this->actingAs($customer)
+    actingAs($customer)
         ->get("/orders/{$order->id}")
         ->assertOk()
         ->assertSee('Bezorgd');

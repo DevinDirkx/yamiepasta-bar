@@ -5,6 +5,11 @@ use App\Models\MenuItem;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertAuthenticatedAs;
+use function Pest\Laravel\get;
+use function Pest\Laravel\post;
+
 uses(RefreshDatabase::class);
 
 it('shows the public menu', function () {
@@ -16,7 +21,7 @@ it('shows the public menu', function () {
         'is_available' => true,
     ]);
 
-    $this->get('/')
+    get('/')
         ->assertOk()
         ->assertSee('Pasta Carbonara')
         ->assertSee('12,50');
@@ -25,7 +30,7 @@ it('shows the public menu', function () {
 it('does not let a customer open the owner menu', function () {
     $customer = User::factory()->create(['role' => 'customer']);
 
-    $this->actingAs($customer)
+    actingAs($customer)
         ->get('/owner/menu')
         ->assertForbidden()
         ->assertSee('Hier mag je niet komen');
@@ -41,13 +46,12 @@ it('lets an owner change a menu item price', function () {
         'is_available' => true,
     ]);
 
-    $this->actingAs($owner)
-        ->put("/owner/menu/{$item->id}", [
-            'name' => 'Pasta Carbonara',
-            'description' => 'Test',
-            'price' => 13.00,
-            'is_available' => '1',
-        ])
+    actingAs($owner)->put("/owner/menu/{$item->id}", [
+        'name' => 'Pasta Carbonara',
+        'description' => 'Test',
+        'price' => 13.00,
+        'is_available' => '1',
+    ])
         ->assertRedirect('/owner/menu');
 
     expect((float) $item->fresh()->price)->toBe(13.0);
@@ -56,13 +60,12 @@ it('lets an owner change a menu item price', function () {
 it('lets an owner create a hashed kitchen account', function () {
     $owner = User::factory()->create(['role' => 'owner']);
 
-    $this->actingAs($owner)
-        ->post('/owner/staff', [
-            'name' => 'Keukenmedewerker',
-            'email' => 'keuken@example.com',
-            'password' => 'veilig-wachtwoord',
-            'role' => 'kitchen',
-        ])
+    actingAs($owner)->post('/owner/staff', [
+        'name' => 'Keukenmedewerker',
+        'email' => 'keuken@example.com',
+        'password' => 'veilig-wachtwoord',
+        'role' => 'kitchen',
+    ])
         ->assertRedirect('/owner/menu');
 
     $staff = User::where('email', 'keuken@example.com')->first();
@@ -79,14 +82,14 @@ it('keeps a login session after login', function () {
         'role' => 'customer',
     ]);
 
-    $this->post('/login', [
+    post('/login', [
         'email' => 'sara@example.com',
         'password' => 'password',
     ])
         ->assertRedirect('/dashboard');
 
-    $this->get('/dashboard')
+    get('/dashboard')
         ->assertRedirect('/');
 
-    $this->assertAuthenticatedAs($customer);
+    assertAuthenticatedAs($customer);
 });

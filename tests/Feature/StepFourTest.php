@@ -8,6 +8,10 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertDatabaseCount;
+use function Pest\Laravel\assertDatabaseHas;
+
 uses(RefreshDatabase::class);
 
 function makeStockMenuItem(array $ingredients): MenuItem
@@ -68,7 +72,7 @@ it('adds a new ingredient through Open Food Facts lookup', function () {
 
     $owner = User::factory()->create(['role' => 'owner']);
 
-    $this->actingAs($owner)
+    actingAs($owner)
         ->post('/owner/inventory/barcode', ['barcode' => '8718901234567'])
         ->assertRedirect()
         ->assertSessionHas('barcode_lookup_name', 'Tomatenketchup');
@@ -82,12 +86,12 @@ it('adds a delivery to ingredient stock', function () {
         'low_stock_threshold' => 5,
     ]);
 
-    $this->actingAs($owner)
+    actingAs($owner)
         ->post("/owner/inventory/{$ingredient->id}/stock", ['amount' => 6])
         ->assertRedirect('/owner/inventory');
 
     expect((float) $ingredient->fresh()->stock)->toBe(46.0);
-    $this->assertDatabaseHas('stock_movements', [
+    assertDatabaseHas('stock_movements', [
         'ingredient_id' => $ingredient->id,
         'change' => 6,
         'reason' => 'Nieuwe levering',
@@ -126,11 +130,11 @@ it('deducts ingredients once when an order is delivered', function () {
         'line_total' => 21.00,
     ]);
 
-    $this->actingAs($delivery)
+    actingAs($delivery)
         ->put("/delivery/orders/{$order->id}", ['status' => 'delivered'])
         ->assertRedirect('/delivery/orders');
 
-    $this->actingAs($delivery)
+    actingAs($delivery)
         ->put("/delivery/orders/{$order->id}", ['status' => 'delivered'])
         ->assertRedirect('/delivery/orders');
 
@@ -138,5 +142,5 @@ it('deducts ingredients once when an order is delivered', function () {
         ->and((float) Ingredient::where('name', 'Burger')->first()->stock)->toBe(28.0)
         ->and((float) Ingredient::where('name', 'Tomaat')->first()->stock)->toBe(56.0);
 
-    $this->assertDatabaseCount('stock_movements', 3);
+    assertDatabaseCount('stock_movements', 3);
 });

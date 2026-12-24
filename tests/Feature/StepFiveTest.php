@@ -8,6 +8,14 @@ use App\Services\RosterService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertDatabaseHas;
+use function Pest\Laravel\assertDatabaseMissing;
+use function Pest\Laravel\get;
+use function Pest\Laravel\post;
+use function Pest\Laravel\put;
+use function Pest\Laravel\travelTo;
+
 uses(RefreshDatabase::class);
 
 function createRosterOrder(User $customer, array $attributes = []): Order
@@ -29,16 +37,17 @@ function createRosterOrder(User $customer, array $attributes = []): Order
 }
 
 it('lets kitchen and delivery staff save next week availability', function () {
-    $this->travelTo(Carbon::create(2026, 12, 24, 12, 0, 0));
+    travelTo(Carbon::create(2026, 12, 24, 12, 0, 0));
     $kitchen = User::factory()->create(['role' => 'kitchen']);
     $monday = app(RosterService::class)->nextWeekStart()->toDateString();
 
-    $this->actingAs($kitchen)
-        ->get('/staff/availability')
+    actingAs($kitchen);
+
+    get('/staff/availability')
         ->assertOk()
         ->assertSee('Beschikbaarheid');
 
-    $this->post('/staff/availability', [
+    post('/staff/availability', [
         'availability' => [
             $monday => [
                 'selected' => '1',
@@ -48,7 +57,7 @@ it('lets kitchen and delivery staff save next week availability', function () {
         ],
     ])->assertRedirect('/staff/availability');
 
-    $this->assertDatabaseHas('staff_availabilities', [
+    assertDatabaseHas('staff_availabilities', [
         'user_id' => $kitchen->id,
         'date' => $monday.' 00:00:00',
         'starts_at' => '16:00',
@@ -57,7 +66,7 @@ it('lets kitchen and delivery staff save next week availability', function () {
 });
 
 it('stores fixed unavailable weekdays with a reason and removes conflicting weekly availability', function () {
-    $this->travelTo(Carbon::create(2026, 12, 24, 12, 0, 0));
+    travelTo(Carbon::create(2026, 12, 24, 12, 0, 0));
     $employee = User::factory()->create(['role' => 'delivery']);
     $monday = app(RosterService::class)->nextWeekStart();
     $availability = StaffAvailability::create([
@@ -75,28 +84,29 @@ it('stores fixed unavailable weekdays with a reason and removes conflicting week
         'required_staff' => 1,
     ]);
 
-    $this->actingAs($employee)
-        ->post('/staff/availability/recurring', [
-            'days' => [
-                $monday->dayOfWeek => [
-                    'selected' => '1',
-                    'reason' => 'School',
-                ],
+    actingAs($employee);
+
+    post('/staff/availability/recurring', [
+        'days' => [
+            $monday->dayOfWeek => [
+                'selected' => '1',
+                'reason' => 'School',
             ],
-        ])
+        ],
+    ])
         ->assertRedirect('/staff/availability');
 
-    $this->assertDatabaseHas('recurring_unavailabilities', [
+    assertDatabaseHas('recurring_unavailabilities', [
         'user_id' => $employee->id,
         'day_of_week' => $monday->dayOfWeek,
         'reason' => 'School',
     ]);
-    $this->assertDatabaseMissing('staff_availabilities', ['id' => $availability->id]);
-    $this->assertDatabaseMissing('work_shifts', ['user_id' => $employee->id]);
+    assertDatabaseMissing('staff_availabilities', ['id' => $availability->id]);
+    assertDatabaseMissing('work_shifts', ['user_id' => $employee->id]);
 });
 
 it('generates next week shifts from four-week weekday order averages', function () {
-    $this->travelTo(Carbon::create(2026, 12, 24, 12, 0, 0));
+    travelTo(Carbon::create(2026, 12, 24, 12, 0, 0));
     $customer = User::factory()->create(['role' => 'customer']);
     $owner = User::factory()->create(['role' => 'owner']);
     $monday = app(RosterService::class)->nextWeekStart();
@@ -139,11 +149,12 @@ it('generates next week shifts from four-week weekday order averages', function 
         $order->save();
     }
 
-    $this->actingAs($owner)
-        ->post('/owner/roster/generate')
+    actingAs($owner);
+
+    post('/owner/roster/generate')
         ->assertRedirect('/owner/roster');
 
-    $this->get('/owner/roster')
+    get('/owner/roster')
         ->assertOk()
         ->assertSee('Gemiddeld 30,0 bestellingen');
 
@@ -159,7 +170,7 @@ it('generates next week shifts from four-week weekday order averages', function 
 });
 
 it('allows the owner to change a shift only to an available employee', function () {
-    $this->travelTo(Carbon::create(2026, 12, 24, 12, 0, 0));
+    travelTo(Carbon::create(2026, 12, 24, 12, 0, 0));
     $owner = User::factory()->create(['role' => 'owner']);
     $current = User::factory()->create(['role' => 'kitchen']);
     $replacement = User::factory()->create(['role' => 'kitchen']);
@@ -179,17 +190,18 @@ it('allows the owner to change a shift only to an available employee', function 
         'ends_at' => '21:00',
     ]);
 
-    $this->actingAs($owner)
-        ->put("/owner/roster/{$shift->id}", [
-            'user_id' => $replacement->id,
-            'starts_at' => '17:00',
-            'ends_at' => '21:00',
-        ])
+    actingAs($owner);
+
+    put("/owner/roster/{$shift->id}", [
+        'user_id' => $replacement->id,
+        'starts_at' => '17:00',
+        'ends_at' => '21:00',
+    ])
         ->assertRedirect('/owner/roster');
 
     expect($shift->fresh()->user_id)->toBe($replacement->id);
 
-    $this->put("/owner/roster/{$shift->id}", [
+    put("/owner/roster/{$shift->id}", [
         'user_id' => $replacement->id,
         'starts_at' => '15:00',
         'ends_at' => '22:00',
@@ -202,28 +214,28 @@ it('records kitchen and courier names and completion times on orders', function 
     $courier = User::factory()->create(['role' => 'delivery']);
     $order = createRosterOrder($customer, ['status' => 'received']);
 
-    $this->travelTo(Carbon::create(2026, 12, 24, 16, 0, 0));
-    $this->actingAs($kitchen)
-        ->put("/kitchen/orders/{$order->id}", ['status' => 'preparing'])
+    travelTo(Carbon::create(2026, 12, 24, 16, 0, 0));
+    actingAs($kitchen);
+    put("/kitchen/orders/{$order->id}", ['status' => 'preparing'])
         ->assertRedirect('/kitchen/orders');
 
-    $this->travelTo(Carbon::create(2026, 12, 24, 16, 25, 0));
-    $this->actingAs($kitchen)
-        ->put("/kitchen/orders/{$order->id}", ['status' => 'ready'])
+    travelTo(Carbon::create(2026, 12, 24, 16, 25, 0));
+    actingAs($kitchen);
+    put("/kitchen/orders/{$order->id}", ['status' => 'ready'])
         ->assertRedirect('/kitchen/orders');
 
-    $this->actingAs($courier)
-        ->put("/delivery/orders/{$order->id}", ['status' => 'on_way'])
+    actingAs($courier);
+    put("/delivery/orders/{$order->id}", ['status' => 'on_way'])
         ->assertRedirect('/delivery/orders');
 
-    $this->travelTo(Carbon::create(2026, 12, 24, 16, 40, 0));
-    $this->put("/delivery/orders/{$order->id}", ['status' => 'delivered'])
+    travelTo(Carbon::create(2026, 12, 24, 16, 40, 0));
+    put("/delivery/orders/{$order->id}", ['status' => 'delivered'])
         ->assertRedirect('/delivery/orders');
 
     $deliveredAt = $order->fresh()->delivered_at;
 
-    $this->travelTo(Carbon::create(2026, 12, 24, 17, 0, 0));
-    $this->put("/delivery/orders/{$order->id}", ['status' => 'delivered'])
+    travelTo(Carbon::create(2026, 12, 24, 17, 0, 0));
+    put("/delivery/orders/{$order->id}", ['status' => 'delivered'])
         ->assertRedirect('/delivery/orders');
 
     $order->refresh();
