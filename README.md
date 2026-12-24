@@ -1,6 +1,6 @@
-# Yamie Pasta Bar - stap 1
+# Yamie Pasta Bar - stap 1 en stap 2
 
-Dit is stap 1 van de website voor Yamie Pasta Bar. De website heeft nu een publiek menu, accounts en vier verschillende rollen.
+Dit is stap 1 en stap 2 van de website voor Yamie Pasta Bar. De website heeft nu een publiek menu, accounts en vier verschillende rollen.
 
 ## Wat kan de klant?
 
@@ -31,6 +31,20 @@ Gebruiker: een gebruiker heeft een naam, uniek e-mailadres, wachtwoord en rol. D
 Menu-groep: een groep heeft een naam, bijvoorbeeld Pasta of Drinken. Een menu-groep heeft meerdere gerechten.
 
 Gerecht: een gerecht hoort bij één menu-groep en heeft een naam, omschrijving, prijs, optionele afbeeldingslink en beschikbaarheidsstatus. Als de beschikbaarheidsstatus uit staat, ziet de klant het gerecht niet.
+
+Bestelling: een bestelling hoort bij één klant en bevat het bezorgadres, afstand, bezorgkosten, subtotaal, totaalbedrag en status. Elke bestelling bevat één of meerdere afzonderlijke besteldregels. Een besteldregel bewaart de naam en prijs van het gerecht op het moment van bestellen.
+
+## Wat is nieuw in stap 2?
+
+Een klant kan gerechten toevoegen aan een winkelmandje, aantallen wijzigen en gerechten verwijderen. Het mandje toont het totale bedrag van de gekozen gerechten.
+
+Bij het afrekenen vult de klant een postcode en huisnummer in. De Locatieserver van PDOK zoekt daarachter het straatadres en de plaats bij. Een ongeldige postcode of onbekend adres geeft een nette melding.
+
+De fietsafstand wordt berekend vanaf het restaurant op de Dam. Tot en met 3 kilometer kost bezorgen 2,50 euro. Vanaf 3 kilometer tot en met 6 kilometer kost bezorgen 3,50 euro. Bij meer dan 6 kilometer kan de klant niet bestellen.
+
+Na het plaatsen krijgt de bestelling de status Ontvangen. De keuken kan de bestelling zetten op In de keuken en daarna op Klaar. De bezorger ziet alleen klaarstaande bezorgingen, zet ze op Onderweg en daarna op Bezorgd. De klant ziet de status en de oude bestellingen op Mijn bestellingen.
+
+Als een externe adres- of routekoppeling niet reageert, krijgt de klant een duidelijke melding. Als een gerecht uitgeschakeld wordt terwijl het nog in het mandje staat, wordt de bestelling niet geplaatst en ziet de klant dat het gerecht niet meer beschikbaar is.
 
 ## Voorbeeldaccounts
 

@@ -14,6 +14,14 @@
                 @auth
                     @if(auth()->user()->role === 'customer')
                         <a href="{{ route('menu') }}" class="hover:underline">Menu</a>
+                        <a href="{{ route('cart.index') }}" class="hover:underline">Mandje</a>
+                        <a href="{{ route('orders.index') }}" class="hover:underline">Mijn bestellingen</a>
+                    @endif
+                    @if(auth()->user()->role === 'kitchen')
+                        <a href="{{ route('kitchen.orders') }}" class="hover:underline">Keuken</a>
+                    @endif
+                    @if(auth()->user()->role === 'delivery')
+                        <a href="{{ route('delivery.orders') }}" class="hover:underline">Bezorgingen</a>
                     @endif
                     <span>Hoi {{ auth()->user()->name }}</span>
                     <form method="POST" action="{{ route('logout') }}">

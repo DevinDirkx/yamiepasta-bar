@@ -12,8 +12,8 @@ class DashboardController extends Controller
 
         return match ($user->role) {
             'owner' => redirect()->route('owner.menu'),
-            'kitchen' => view('dashboards.staff', ['roleName' => 'Keuken']),
-            'delivery' => view('dashboards.staff', ['roleName' => 'Bezorger']),
+            'kitchen' => redirect()->route('kitchen.orders'),
+            'delivery' => redirect()->route('delivery.orders'),
             default => redirect()->route('menu'),
         };
     }

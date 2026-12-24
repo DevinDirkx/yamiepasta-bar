@@ -27,7 +27,17 @@
                                         <p class="mt-1 text-sm text-stone-600">{{ $item->description }}</p>
                                     @endif
                                 </div>
-                                <p class="mt-3 font-bold text-red-700">€ {{ number_format((float) $item->price, 2, ',', '.') }}</p>
+                                <div class="mt-3 flex items-center justify-between">
+                                    <p class="font-bold text-red-700">€ {{ number_format((float) $item->price, 2, ',', '.') }}</p>
+                                    @auth
+                                        @if(auth()->user()->role === 'customer')
+                                            <form method="POST" action="{{ route('cart.add', $item) }}">
+                                                @csrf
+                                                <button type="submit" class="rounded bg-red-700 px-3 py-2 text-sm font-bold text-white">Toevoegen</button>
+                                            </form>
+                                        @endif
+                                    @endauth
+                                </div>
                             </div>
                         </article>
                     @endforeach
